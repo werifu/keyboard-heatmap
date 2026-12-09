@@ -140,6 +140,14 @@ fn tray_icon_rgba() -> Vec<u8> {
 }
 
 fn send_tray_command(command: TrayCommand) {
+    // A hidden window never receives WM_PAINT, so egui's update() (where tray
+    // commands are polled) would never run again. Restore the window natively
+    // first so queued commands can be processed.
+    #[cfg(target_os = "windows")]
+    if matches!(command, TrayCommand::ToggleWindow | TrayCommand::Quit) {
+        crate::window_visibility::restore_main_window();
+    }
+
     if let Some(sender) = TRAY_COMMAND_SENDER.get() {
         let _ = sender.send(command);
     }

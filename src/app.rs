@@ -57,6 +57,8 @@ struct KeyboardHeatmap {
 
 impl eframe::App for KeyboardHeatmap {
     fn update(&mut self, ctx: &egui::Context, frame: &mut eframe::Frame) {
+        window_visibility::remember_main_window(frame);
+
         if ctx.input(|input| input.viewport().close_requested()) && !self.allow_root_close {
             ctx.send_viewport_cmd(ViewportCommand::CancelClose);
             self.set_window_visibility(ctx, frame, false);
